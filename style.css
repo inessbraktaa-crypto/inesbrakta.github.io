@@ -2357,3 +2357,39 @@ transition: none;
         font-size: 14px;
     }
 }
+
+
+/* Marges de la section Experiences */
+#experiences .container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+/* Espace autour du slider */
+#experiences .exp-slider {
+    width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+/* Marges intérieures des cartes */
+#experiences .exp-card {
+    padding: 30px;
+    margin: 10px 0;
+    box-sizing: border-box;
+}
+
+/* Sur mobile */
+@media (max-width: 600px) {
+    #experiences .container {
+        width: 95%;
+        padding: 0 10px;
+    }
+
+    #experiences .exp-card {
+        padding: 20px;
+    }
+}

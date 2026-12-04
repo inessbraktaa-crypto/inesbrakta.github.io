@@ -2175,3 +2175,60 @@ transition: none;
         height: 290px;
     }
 }
+
+/* ============================================
+   BEYOND THE KEYBOARD — FULL WIDTH
+============================================ */
+
+#interests {
+    width: 100%;
+}
+
+#interests .container {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+#interests .interests-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    align-items: stretch;
+}
+
+#interests .interest-card {
+    min-width: 0;
+    width: 100%;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+    #interests .container {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    #interests .interests-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    #interests .container {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    #interests .interests-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}

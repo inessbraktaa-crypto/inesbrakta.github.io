@@ -913,19 +913,38 @@ img {
 }
 
 
+
 /* ============================================
-   11. EXPERIENCES
+   11. EXPERIENCES — FULL WIDTH LAYOUT
 ============================================ */
 
-.exp-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 30px;
+.experiences {
+    width: 100%;
 }
 
-.exp-card {
-    padding: 28px;
+#experiences .container {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding-left: 4%;
+    padding-right: 4%;
+}
 
+/* EVENTS GRID */
+
+#experiences .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* EVENT CARDS */
+
+#experiences .exp-card {
+    min-width: 0;
+    padding: 28px;
     text-align: left;
 
     background: var(--bg-card);
@@ -938,32 +957,58 @@ img {
         box-shadow var(--transition);
 }
 
-.exp-card:hover {
-    transform: translateY(-6px);
+#experiences .exp-card:hover {
+    transform: translateY(-5px);
     border-color: var(--accent);
     box-shadow: var(--shadow);
 }
 
-.exp-card h3 {
-    margin-bottom: 6px;
-
+#experiences .exp-card h3 {
+    margin-bottom: 10px;
     color: var(--accent-hover);
     font-family: var(--font-heading);
 }
 
-.exp-card p {
+#experiences .exp-card p {
     margin-bottom: 8px;
-
     color: var(--text-secondary);
     font-size: 0.95rem;
 }
 
-.exp-card p:last-child {
+#experiences .exp-card p:last-child {
     margin-bottom: 0;
 }
 
-.exp-card strong {
-    color: var(--text-primary);
+/* TABLETS */
+
+@media (max-width: 1000px) {
+    #experiences .container {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    #experiences .exp-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    #experiences .container {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    #experiences .exp-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    #experiences .exp-card {
+        padding: 22px;
+    }
 }
 
 

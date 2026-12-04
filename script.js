@@ -1355,3 +1355,242 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateSlider();
 });
+
+
+
+// ===== CYBERSECURITY EVENTS CALENDAR =====
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const calendarDays = document.getElementById("calendarDays");
+    const calendarMonth = document.getElementById("calendarMonth");
+    const prevButton = document.getElementById("calendarPrev");
+    const nextButton = document.getElementById("calendarNext");
+
+    const modal = document.getElementById("eventModal");
+    const modalClose = document.getElementById("eventModalClose");
+    const modalDate = document.getElementById("modalEventDate");
+    const modalTitle = document.getElementById("modalEventTitle");
+    const modalDescription = document.getElementById("modalEventDescription");
+
+    if (
+        !calendarDays || !calendarMonth ||
+        !prevButton || !nextButton ||
+        !modal || !modalClose
+    ) {
+        return;
+    }
+
+    // All event dates and descriptions
+    const events = [
+        {
+            date: "2025-10-09",
+            title: "CyberDay.lu",
+            description: "Participation in CyberDay.lu, a cybersecurity event."
+        },
+        {
+            date: "2025-11-18",
+            title: "Luxembourg Internet Days",
+            description: "Participation in Luxembourg Internet Days."
+        },
+        {
+            date: "2026-03-04",
+            title: "AWS re:Invent – re:Cap",
+            description: "Participation in the AWS re:Invent – re:Cap event."
+        },
+        {
+            date: "2026-03-13",
+            title: "Student Visit – Luxembourg Armed Forces & Datacenter",
+            description: "A student visit focused on the Luxembourg Armed Forces and a datacenter."
+        },
+        {
+            date: "2026-03-24",
+            title: "Tech Supreme Court Junior",
+            description: "Participation in Tech Supreme Court Junior."
+        },
+        {
+            date: "2026-05-06",
+            title: "BSidesLuxembourg",
+            description: "Participation in BSidesLuxembourg, a cybersecurity community event."
+        },
+        {
+            date: "2026-10-23",
+            title: "THM Event: Luxembourgish Student CTF",
+            description: "Participation in the Luxembourgish Student CTF, finishing 9th among approximately 50 participants."
+        },
+        {
+            date: "2026-11-17",
+            title: "Luxembourg Internet Days",
+            description: "Participation in Luxembourg Internet Days."
+        }
+    ];
+
+    // Start on November 2025
+    let currentYear = 2025;
+    let currentMonth = 10; // January = 0, November = 10
+
+    const monthFormatter = new Intl.DateTimeFormat("en", {
+        month: "long",
+        year: "numeric"
+    });
+
+    const dateFormatter = new Intl.DateTimeFormat("en", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    // Open event popup
+    function openEvent(eventData) {
+        const [year, month, day] = eventData.date.split("-").map(Number);
+        const eventDate = new Date(year, month - 1, day);
+
+        modalDate.textContent = dateFormatter.format(eventDate);
+        modalTitle.textContent = eventData.title;
+        modalDescription.textContent = eventData.description;
+
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+
+        modalClose.focus();
+    }
+
+    // Close event popup
+    function closeEvent() {
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    // Render calendar
+    function renderCalendar() {
+
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const lastDay = new Date(currentYear, currentMonth + 1, 0);
+
+        const daysInMonth = lastDay.getDate();
+
+        // Convert Sunday-first to Monday-first
+        const startingDay = (firstDay.getDay() + 6) % 7;
+
+        calendarMonth.textContent = monthFormatter.format(firstDay);
+
+        calendarDays.innerHTML = "";
+
+        // Empty cells before the first day
+        for (let i = 0; i < startingDay; i++) {
+            const emptyCell = document.createElement("div");
+            emptyCell.className = "calendar-day empty";
+            emptyCell.setAttribute("aria-hidden", "true");
+            calendarDays.appendChild(emptyCell);
+        }
+
+        // Generate each day
+        for (let day = 1; day <= daysInMonth; day++) {
+
+            const dateKey =
+                `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+            const dayEvents = events.filter(event => event.date === dateKey);
+
+            const dayCell = document.createElement(
+                dayEvents.length ? "button" : "div"
+            );
+
+            dayCell.className = "calendar-day";
+
+            if (dayEvents.length > 0) {
+                dayCell.classList.add("has-event");
+                dayCell.type = "button";
+                dayCell.setAttribute(
+                    "aria-label",
+                    `${dayEvents.length} event(s) on ${dateKey}: ${dayEvents.map(event => event.title).join(", ")}`
+                );
+
+                dayCell.addEventListener("click", () => {
+                    openEvent(dayEvents[0]);
+                });
+            }
+
+            const dayNumber = document.createElement("span");
+            dayNumber.className = "calendar-day-number";
+            dayNumber.textContent = day;
+
+            dayCell.appendChild(dayNumber);
+
+            if (dayEvents.length > 0) {
+
+                const dot = document.createElement("span");
+                dot.className = "calendar-event-dot";
+                dayCell.appendChild(dot);
+
+                const eventLabel = document.createElement("span");
+                eventLabel.className = "calendar-event-label";
+                eventLabel.textContent = dayEvents.length > 1
+                    ? `${dayEvents.length} events`
+                    : dayEvents[0].title;
+
+                dayCell.appendChild(eventLabel);
+            }
+
+            calendarDays.appendChild(dayCell);
+        }
+
+        // Complete the last row with empty cells
+        const totalCells = startingDay + daysInMonth;
+        const remainingCells = (7 - (totalCells % 7)) % 7;
+
+        for (let i = 0; i < remainingCells; i++) {
+            const emptyCell = document.createElement("div");
+            emptyCell.className = "calendar-day empty";
+            emptyCell.setAttribute("aria-hidden", "true");
+            calendarDays.appendChild(emptyCell);
+        }
+    }
+
+    // Previous month
+    prevButton.addEventListener("click", () => {
+        currentMonth--;
+
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+
+        renderCalendar();
+    });
+
+    // Next month
+    nextButton.addEventListener("click", () => {
+        currentMonth++;
+
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+
+        renderCalendar();
+    });
+
+    // Popup controls
+    modalClose.addEventListener("click", closeEvent);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            closeEvent();
+        }
+    });
+
+    // Close popup with Escape
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && modal.classList.contains("active")) {
+            closeEvent();
+        }
+    });
+
+    // Initial calendar
+    renderCalendar();
+
+});

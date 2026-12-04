@@ -407,171 +407,107 @@
 
 
 
-<!-- ==================== EXPERIENCES ==================== -->
 
+<!-- ===== CYBERSECURITY EVENTS CALENDAR ===== -->
 <section id="experiences" class="section experiences">
-
     <div class="container">
 
-        <h2 class="section-title">
-            Cybersecurity Events &amp; Experiences
-        </h2>
+        <h2 class="section-title">Cybersecurity Events &amp; Experiences</h2>
 
-        <div class="exp-slider">
+        <p class="calendar-intro">
+            Explore the cybersecurity events, conferences and experiences
+            I have attended.
+        </p>
 
-            <button class="exp-arrow exp-prev"
+        <div class="event-calendar">
+
+            <!-- Calendar header -->
+            <div class="calendar-header">
+
+                <button
                     type="button"
-                    aria-label="Previous experience">
-                &#10094;
-            </button>
+                    class="calendar-nav"
+                    id="calendarPrev"
+                    aria-label="Previous month">
+                    &#10094;
+                </button>
 
-            <div class="exp-track" id="expTrack">
+                <h3 id="calendarMonth" aria-live="polite">
+                    November 2025
+                </h3>
 
-                <!-- EXPERIENCE 01 -->
-                <article class="exp-card">
-
-                    <h3>Luxembourg Internet Days</h3>
-
-                    <p><strong>Date:</strong> November 17, 2026</p>
-
-                    <p>
-                        Glad to be attending the Luxembourg Internet Days for the
-                        second time, enjoying another opportunity to learn from
-                        cybersecurity experts and explore the latest industry trends.
-                    </p>
-
-                </article>
-
-                <!-- EXPERIENCE 02 -->
-                <article class="exp-card">
-
-                    <h3>THM Event: Luxembourgish Student CTF</h3>
-
-                    <p><strong>Date:</strong> October 23, 2026</p>
-
-                    <p>
-                        Took part in a TryHackMe CTF competition,
-                        tackling a range of cybersecurity challenges
-                        and finishing 9th out of approximately 50
-                        participants. A good opportunity to test my
-                        skills in a competitive environment and gain
-                        hands-on experience.
-                    </p>
-
-                </article>
-
-                <!-- EXPERIENCE 03 -->
-                <article class="exp-card">
-
-                    <h3>CyberDay.lu</h3>
-
-                    <p><strong>Date:</strong> October 9, 2025</p>
-
-                    <p>
-                        Participation in a cybersecurity event organized
-                        by RESTENA, with conferences, workshops and
-                        discussions around cybersecurity, cyber resilience
-                        and current security challenges.
-                    </p>
-
-                </article>
-
-                <!-- EXPERIENCE 04 -->
-                <article class="exp-card">
-
-                    <h3>Luxembourg Internet Days</h3>
-
-                    <p><strong>Date:</strong> November 18, 2025</p>
-
-                    <p>
-                        Participation in conferences and networking sessions
-                        covering cybersecurity, digital infrastructure,
-                        cloud technologies and digital resilience.
-                    </p>
-
-                </article>
-
-                <!-- EXPERIENCE 05 -->
-                <article class="exp-card">
-
-                    <h3>AWS re:Invent – re:Cap</h3>
-
-                    <p><strong>Date:</strong> March 4, 2026</p>
-
-                    <p>
-                        Participation in a technical event covering cloud
-                        technologies, AI, modern architectures and cloud
-                        security, with presentations and discussions from
-                        technology professionals.
-                    </p>
-
-                </article>
-
-                <!-- EXPERIENCE 06 -->
-                <article class="exp-card">
-
-                    <h3>
-                        Student Visit – Luxembourg Armed Forces &amp; Datacenter
-                    </h3>
-
-                    <p><strong>Date:</strong> March 13, 2026</p>
-
-                    <p>
-                        Educational visit providing insight into professional
-                        infrastructures, information systems, security and
-                        datacenter environments.
-                    </p>
-
-                </article>
-
-                <!-- EXPERIENCE 07 -->
-                <article class="exp-card">
-
-                    <h3>Tech Supreme Court Junior</h3>
-
-                    <p><strong>Date:</strong> March 24, 2026</p>
-
-                    <p>
-                        Attended a fictional and interactive trial,
-                        focusing on artificial intelligence,
-                        its ethical implications, digital responsibility,
-                        privacy and emerging technology risks, as part of
-                        EschTechWeek 2026.
-                    </p>
-
-                </article>
-
-                <!-- EXPERIENCE 08 -->
-                <article class="exp-card">
-
-                    <h3>BSidesLuxembourg</h3>
-
-                    <p><strong>Date:</strong> May 6, 2026</p>
-
-                    <p>
-                        Participation in a cybersecurity community event
-                        featuring technical talks, security topics, workshops
-                        and networking with cybersecurity professionals
-                        and students.
-                    </p>
-
-                </article>
+                <button
+                    type="button"
+                    class="calendar-nav"
+                    id="calendarNext"
+                    aria-label="Next month">
+                    &#10095;
+                </button>
 
             </div>
 
-            <button class="exp-arrow exp-next"
-                    type="button"
-                    aria-label="Next experience">
-                &#10095;
-            </button>
+            <!-- Calendar weekdays -->
+            <div class="calendar-grid calendar-weekdays">
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+                <div>Sun</div>
+            </div>
+
+            <!-- Calendar days generated by JavaScript -->
+            <div
+                class="calendar-grid calendar-days"
+                id="calendarDays">
+            </div>
+
+            <!-- Calendar legend -->
+            <div class="calendar-legend">
+                <span class="legend-dot"></span>
+                <span>Event</span>
+            </div>
 
         </div>
 
-        <div class="exp-pagination" id="expPagination"></div>
+    </div>
+</section>
+
+
+<!-- ===== EVENT POPUP ===== -->
+<div
+    class="event-modal"
+    id="eventModal"
+    aria-hidden="true">
+
+    <div
+        class="event-modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalEventTitle">
+
+        <button
+            type="button"
+            class="event-modal-close"
+            id="eventModalClose"
+            aria-label="Close popup">
+            &times;
+        </button>
+
+        <span class="modal-event-date" id="modalEventDate"></span>
+
+        <h3 id="modalEventTitle"></h3>
+
+        <p id="modalEventDescription"></p>
+
+        <span class="modal-event-category">
+            CYBERSECURITY EXPERIENCE
+        </span>
 
     </div>
 
-</section>
+</div>
 
 
     <!-- ==================== LANGUAGES ==================== -->

@@ -23,6 +23,12 @@
 
     <!-- Main stylesheet -->
     <link rel="stylesheet" href="style.css">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    
 </head>
 
 <body>
@@ -50,6 +56,7 @@
                 <li><a href="#cyber-labs" class="nav-link">Cyber Labs</a></li>
                 <li><a href="#certifications" class="nav-link">Certifications</a></li>
                 <li><a href="#faq" class="nav-link">FAQ</a></li>
+                <li><a href="#interests" class="nav-link">Interests</a></li>
                 <li><a href="#contact" class="nav-link">Contact</a></li>
             </ul>
 
@@ -1192,6 +1199,99 @@
     </section>
 
 
+
+<!-- ==================== BEYOND THE KEYBOARD ==================== -->
+
+<section id="interests" class="section interests">
+
+    <div class="container">
+
+        <h2 class="section-title">Beyond the Keyboard</h2>
+
+        <p class="interests-intro">
+            A little glimpse of what I enjoy outside cybersecurity:
+            strategy, exploration and discovering new places.
+        </p>
+
+        <div class="interests-grid">
+
+            <!-- CHESS -->
+            <article class="interest-card chess-card">
+
+                <div class="interest-heading">
+                    <span class="interest-icon">♟</span>
+                    <div>
+                        <h3>Chess Corner</h3>
+                        <p>Think ahead. Make your move.</p>
+                    </div>
+                </div>
+
+                <div class="chess-info">
+                    <span id="chess-status">Your turn — White</span>
+                    <span class="chess-tag">VS ROBOT</span>
+                </div>
+
+                <div id="chess-board" class="chess-board"
+                     aria-label="Interactive chess board"></div>
+
+                <div class="chess-controls">
+                    <button id="chess-reset" class="interest-button">
+                        New game
+                    </button>
+                    <button id="chess-undo" class="interest-button secondary">
+                        Undo
+                    </button>
+                </div>
+
+                <p class="chess-note">
+                    Play as White against a small JavaScript opponent.
+                </p>
+
+            </article>
+
+
+            <!-- TRAVEL -->
+            <article class="interest-card travel-card">
+
+                <div class="interest-heading">
+                    <span class="interest-icon">✈</span>
+                    <div>
+                        <h3>Travel Journal</h3>
+                        <p>Collecting memories around the world.</p>
+                    </div>
+                </div>
+
+                <div class="travel-stats">
+                    <span class="travel-count" id="visited-count">0</span>
+                    <span class="travel-count-label">places visited</span>
+                </div>
+
+                <div id="travel-map" class="travel-map"></div>
+
+                <div class="travel-legend">
+                    <span><i class="legend-dot visited"></i> Visited</span>
+                    <span><i class="legend-dot unvisited"></i> Not visited</span>
+                </div>
+
+                <p class="travel-hint">
+                    Click on a highlighted country to toggle its visited status.
+                </p>
+
+                <div id="travel-details" class="travel-details">
+                    <strong>Your travel list</strong>
+                    <p>France, its neighbouring countries, North Africa, Türkiye, Italy and Colorado.</p>
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+    
+
     <!-- ==================== CONTACT ==================== -->
 
     <section id="contact" class="section contact">
@@ -1238,6 +1338,8 @@
 
     <!-- ==================== JAVASCRIPT ==================== -->
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="script.js"></script>
 
 </body>

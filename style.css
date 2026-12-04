@@ -2232,3 +2232,43 @@ transition: none;
         gap: 16px;
     }
 }
+
+/* ============================================
+   CHESS BOARD — FIXED SQUARE SIZES
+============================================ */
+
+#chess-board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+
+    width: min(100%, 480px);
+    aspect-ratio: 1 / 1;
+    height: auto;
+
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#chess-board > * {
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+}
+
+#chess-board img {
+    width: 80%;
+    height: 80%;
+    max-width: 80%;
+    max-height: 80%;
+    object-fit: contain;
+    display: block;
+}

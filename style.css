@@ -2234,41 +2234,54 @@ transition: none;
 }
 
 /* ============================================
-   CHESS BOARD — FIXED SQUARE SIZES
+   CHESS — IDENTICAL SQUARE SIZES
 ============================================ */
 
 #chess-board {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-template-rows: repeat(8, minmax(0, 1fr));
+    display: grid !important;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
 
     width: min(100%, 480px);
     aspect-ratio: 1 / 1;
     height: auto;
 
-    overflow: hidden;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
-#chess-board > * {
-    min-width: 0;
-    min-height: 0;
+#chess-board .chess-square {
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+
     aspect-ratio: 1 / 1;
+    padding: 0;
+    margin: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
     box-sizing: border-box;
+    overflow: hidden;
 }
 
-#chess-board img {
+#chess-board .chess-square span {
+    display: block;
+
     width: 80%;
     height: 80%;
-    max-width: 80%;
-    max-height: 80%;
-    object-fit: contain;
-    display: block;
+
+    font-size: clamp(18px, 5vw, 38px);
+    line-height: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    transform: none;
+    box-sizing: border-box;
 }

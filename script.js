@@ -1288,3 +1288,70 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSlider();
 
 });
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    const track = document.getElementById("projectTrack");
+    const prev = document.querySelector(".project-prev");
+    const next = document.querySelector(".project-next");
+    const pagination = document.getElementById("projectPagination");
+
+    if (!track || !prev || !next || !pagination) return;
+
+    const cards = Array.from(track.querySelectorAll(".project-card"));
+    if (!cards.length) return;
+
+    let currentIndex = 0;
+
+    cards.forEach((card, index) => {
+        const dot = document.createElement("span");
+
+        dot.setAttribute("role", "button");
+        dot.setAttribute("tabindex", "0");
+        dot.setAttribute("aria-label", `Go to project ${index + 1}`);
+
+        dot.addEventListener("click", () => {
+            currentIndex = index;
+            updateSlider();
+        });
+
+        dot.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                currentIndex = index;
+                updateSlider();
+            }
+        });
+
+        pagination.appendChild(dot);
+    });
+
+    function updateSlider() {
+        const cardWidth = track.clientWidth;
+
+        track.scrollTo({
+            left: currentIndex * cardWidth,
+            behavior: "smooth"
+        });
+
+        pagination.querySelectorAll("span").forEach((dot, index) => {
+            const active = index === currentIndex;
+            dot.classList.toggle("active", active);
+            dot.setAttribute("aria-current", active ? "true" : "false");
+        });
+    }
+
+    next.addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % cards.length;
+        updateSlider();
+    });
+
+    prev.addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+        updateSlider();
+    });
+
+    window.addEventListener("resize", updateSlider);
+
+    updateSlider();
+});

@@ -2298,13 +2298,13 @@ transition: none;
     display: flex;
     overflow: hidden;
     width: 100%;
+    gap: 0;
     scroll-behavior: smooth;
-    gap: 24px;
 }
 
 .exp-track .exp-card {
     flex: 0 0 100%;
-    min-width: 0;
+    min-width: 100%;
     box-sizing: border-box;
 }
 

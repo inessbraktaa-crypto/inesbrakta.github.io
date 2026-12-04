@@ -1213,3 +1213,78 @@ if (travelMapElement && typeof L !== "undefined") {
     travelMapElement.textContent =
         "The map library could not be loaded. Please refresh the page.";
 }
+
+// ============================================
+// 10. EXPERIENCES SLIDER
+// ============================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const track = document.getElementById("expTrack");
+    const prev = document.querySelector(".exp-prev");
+    const next = document.querySelector(".exp-next");
+    const pagination = document.getElementById("expPagination");
+
+    if (!track || !prev || !next || !pagination) return;
+
+    const cards = Array.from(
+        track.querySelectorAll(".exp-card")
+    );
+
+    if (cards.length === 0) return;
+
+    let currentIndex = 0;
+
+    cards.forEach((card, index) => {
+
+        const dot = document.createElement("span");
+
+        dot.addEventListener("click", () => {
+            currentIndex = index;
+            updateSlider();
+        });
+
+        pagination.appendChild(dot);
+
+    });
+
+    function updateSlider() {
+
+        const cardWidth = track.clientWidth;
+
+        track.scrollTo({
+            left: currentIndex * cardWidth,
+            behavior: "smooth"
+        });
+
+        pagination.querySelectorAll("span").forEach((dot, index) => {
+            dot.classList.toggle(
+                "active",
+                index === currentIndex
+            );
+        });
+
+    }
+
+    next.addEventListener("click", () => {
+
+        currentIndex = (currentIndex + 1) % cards.length;
+
+        updateSlider();
+
+    });
+
+    prev.addEventListener("click", () => {
+
+        currentIndex =
+            (currentIndex - 1 + cards.length) % cards.length;
+
+        updateSlider();
+
+    });
+
+    window.addEventListener("resize", updateSlider);
+
+    updateSlider();
+
+});

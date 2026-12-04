@@ -625,3 +625,591 @@ faqQuestions.forEach(
 console.log(
     '🚀 Portfolio Inès Brakta – loaded successfully!'
 );
+
+
+// ============================================
+// 8. CHESS CORNER
+// ============================================
+
+const chessBoard = document.getElementById("chess-board");
+
+if (chessBoard && typeof Chess !== "undefined") {
+
+    const chessGame = new Chess();
+
+    const chessStatus = document.getElementById("chess-status");
+    const resetButton = document.getElementById("chess-reset");
+    const undoButton = document.getElementById("chess-undo");
+
+    const pieces = {
+        wk: "♔", wq: "♕", wr: "♖",
+        wb: "♗", wn: "♘", wp: "♙",
+        bk: "♚", bq: "♛", br: "♜",
+        bb: "♝", bn: "♞", bp: "♟"
+    };
+
+    let selectedSquare = null;
+    let possibleMoves = [];
+    let lastMove = null;
+    let robotThinking = false;
+
+    const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+    function renderChessBoard() {
+
+        chessBoard.innerHTML = "";
+
+        const board = chessGame.board();
+
+        board.forEach((row, rowIndex) => {
+
+            row.forEach((piece, colIndex) => {
+
+                const squareName =
+                    files[colIndex] + (8 - rowIndex);
+
+                const square = document.createElement("button");
+
+                square.type = "button";
+                square.className = "chess-square";
+
+                const isLight =
+                    (rowIndex + colIndex) % 2 === 0;
+
+                square.classList.add(
+                    isLight ? "light" : "dark"
+                );
+
+                if (selectedSquare === squareName) {
+                    square.classList.add("selected");
+                }
+
+                if (possibleMoves.includes(squareName)) {
+                    square.classList.add("possible");
+                }
+
+                if (
+                    lastMove &&
+                    (lastMove.from === squareName ||
+                     lastMove.to === squareName)
+                ) {
+                    square.classList.add("last-move");
+                }
+
+                if (piece) {
+
+                    const pieceElement = document.createElement("span");
+
+                    const key = piece.color + piece.type;
+
+                    pieceElement.textContent = pieces[key];
+
+                    pieceElement.className =
+                        piece.color === "w"
+                            ? "white-piece"
+                            : "black-piece";
+
+                    square.appendChild(pieceElement);
+                }
+
+                square.setAttribute(
+                    "aria-label",
+                    squareName
+                );
+
+                square.addEventListener("click", () => {
+                    handleChessClick(squareName);
+                });
+
+                chessBoard.appendChild(square);
+            });
+        });
+
+        updateChessStatus();
+    }
+
+
+    function updateChessStatus() {
+
+        if (chessGame.in_checkmate()) {
+
+            chessStatus.textContent =
+                chessGame.turn() === "w"
+                    ? "Robot wins!"
+                    : "You win!";
+
+            return;
+        }
+
+        if (chessGame.in_stalemate() || chessGame.in_draw()) {
+            chessStatus.textContent = "It's a draw!";
+            return;
+        }
+
+        if (robotThinking) {
+            chessStatus.textContent = "Robot is thinking...";
+            return;
+        }
+
+        if (chessGame.in_check()) {
+            chessStatus.textContent =
+                chessGame.turn() === "w"
+                    ? "Check! Your turn."
+                    : "Robot is in check!";
+            return;
+        }
+
+        chessStatus.textContent =
+            chessGame.turn() === "w"
+                ? "Your turn — White"
+                : "Robot's turn — Black";
+    }
+
+
+    function handleChessClick(squareName) {
+
+        if (
+            chessGame.game_over() ||
+            chessGame.turn() !== "w" ||
+            robotThinking
+        ) {
+            return;
+        }
+
+        const piece = chessGame.get(squareName);
+
+        if (selectedSquare && possibleMoves.includes(squareName)) {
+
+            const move = chessGame.move({
+                from: selectedSquare,
+                to: squareName,
+                promotion: "q"
+            });
+
+            if (move) {
+
+                lastMove = {
+                    from: move.from,
+                    to: move.to
+                };
+
+                selectedSquare = null;
+                possibleMoves = [];
+
+                renderChessBoard();
+
+                if (!chessGame.game_over()) {
+                    setTimeout(makeRobotMove, 450);
+                }
+
+                return;
+            }
+        }
+
+        if (piece && piece.color === "w") {
+
+            selectedSquare = squareName;
+
+            possibleMoves = chessGame
+                .moves({
+                    square: squareName,
+                    verbose: true
+                })
+                .map(move => move.to);
+
+        } else {
+
+            selectedSquare = null;
+            possibleMoves = [];
+        }
+
+        renderChessBoard();
+    }
+
+
+    // A small material-based robot opponent.
+    // It evaluates legal moves and prefers captures/checks.
+
+    function evaluateRobotMove(move) {
+
+        let score = 0;
+
+        const values = {
+            p: 10,
+            n: 30,
+            b: 32,
+            r: 50,
+            q: 90,
+            k: 900
+        };
+
+        if (move.captured) {
+            score += values[move.captured] * 1.2;
+        }
+
+        if (move.promotion) {
+            score += 80;
+        }
+
+        chessGame.move(move);
+
+        if (chessGame.in_check()) {
+            score += 12;
+        }
+
+        if (chessGame.in_checkmate()) {
+            score += 10000;
+        }
+
+        chessGame.undo();
+
+        // Small random factor so the robot does not always
+        // choose the same move in similar positions.
+        score += Math.random() * 3;
+
+        return score;
+    }
+
+
+    function makeRobotMove() {
+
+        if (chessGame.game_over()) return;
+
+        robotThinking = true;
+        updateChessStatus();
+
+        const legalMoves = chessGame.moves({
+            verbose: true
+        });
+
+        if (!legalMoves.length) {
+            robotThinking = false;
+            renderChessBoard();
+            return;
+        }
+
+        const scoredMoves = legalMoves.map(move => ({
+            move,
+            score: evaluateRobotMove(move)
+        }));
+
+        scoredMoves.sort((a, b) => b.score - a.score);
+
+        // Choose among the three best moves to keep the robot
+        // a little less predictable.
+        const candidates = scoredMoves.slice(
+            0,
+            Math.min(3, scoredMoves.length)
+        );
+
+        const choice =
+            candidates[Math.floor(Math.random() * candidates.length)];
+
+        const playedMove = chessGame.move({
+            from: choice.move.from,
+            to: choice.move.to,
+            promotion: "q"
+        });
+
+        if (playedMove) {
+            lastMove = {
+                from: playedMove.from,
+                to: playedMove.to
+            };
+        }
+
+        robotThinking = false;
+        selectedSquare = null;
+        possibleMoves = [];
+
+        renderChessBoard();
+    }
+
+
+    resetButton.addEventListener("click", () => {
+
+        chessGame.reset();
+
+        selectedSquare = null;
+        possibleMoves = [];
+        lastMove = null;
+        robotThinking = false;
+
+        renderChessBoard();
+    });
+
+
+    undoButton.addEventListener("click", () => {
+
+        if (robotThinking) return;
+
+        chessGame.undo();
+        chessGame.undo();
+
+        selectedSquare = null;
+        possibleMoves = [];
+        lastMove = null;
+
+        renderChessBoard();
+    });
+
+
+    renderChessBoard();
+
+} else if (chessBoard) {
+
+    chessBoard.textContent =
+        "Chess library could not be loaded. Please refresh the page.";
+}
+
+
+
+// ============================================
+// 9. TRAVEL JOURNAL
+// ============================================
+
+const travelMapElement = document.getElementById("travel-map");
+
+if (travelMapElement && typeof L !== "undefined") {
+
+    const visitedCount = document.getElementById("visited-count");
+    const travelDetails = document.getElementById("travel-details");
+
+    // Countries visited: France and its land neighbours,
+    // plus Algeria, Tunisia, Türkiye and Italy.
+    const visitedCountries = new Set([
+        "France",
+        "Belgium",
+        "Luxembourg",
+        "Germany",
+        "Switzerland",
+        "Italy",
+        "Spain",
+        "Andorra",
+        "Monaco",
+        "Algeria",
+        "Tunisia",
+        "Turkey",
+        "Türkiye"
+    ]);
+
+    const map = L.map("travel-map", {
+        scrollWheelZoom: false,
+        minZoom: 2
+    }).setView([35, 10], 2);
+
+    L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        {
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+            subdomains: "abcd",
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+
+    function updateVisitedCount() {
+
+        // Colorado and Sicily are additional destinations
+        // inside the USA and Italy, not separate countries.
+        const totalPlaces = visitedCountries.size + 1;
+
+        visitedCount.textContent = totalPlaces;
+    }
+
+
+    function isVisited(countryName) {
+
+        if (countryName === "Turkey" || countryName === "Türkiye") {
+            return visitedCountries.has("Turkey") ||
+                   visitedCountries.has("Türkiye");
+        }
+
+        return visitedCountries.has(countryName);
+    }
+
+
+    function getCountryName(feature) {
+
+        const properties = feature.properties || {};
+
+        return properties.ADMIN ||
+               properties.name ||
+               properties.NAME ||
+               properties.name_en ||
+               "";
+    }
+
+
+    function countryStyle(feature) {
+
+        const countryName = getCountryName(feature);
+
+        return {
+            fillColor: isVisited(countryName)
+                ? "#c9184a"
+                : "#34394b",
+
+            fillOpacity: isVisited(countryName)
+                ? 0.78
+                : 0.45,
+
+            color: "#77798b",
+            weight: 0.6
+        };
+    }
+
+
+    function updateTravelDetails() {
+
+        const countries = [...visitedCountries]
+            .filter(name => name !== "Türkiye")
+            .filter(name => name !== "Turkey")
+            .sort();
+
+        travelDetails.innerHTML = `
+            <strong>My visited destinations</strong>
+            <p>
+                ${countries.join(", ")}.
+                Also explored: Colorado and Sicily.
+            </p>
+        `;
+    }
+
+
+    fetch(
+        "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
+    )
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Could not load country data.");
+            }
+
+            return response.json();
+        })
+        .then(data => {
+
+            const countriesLayer = L.geoJSON(data, {
+
+                style: countryStyle,
+
+                onEachFeature: (feature, layer) => {
+
+                    const countryName = getCountryName(feature);
+
+                    layer.bindTooltip(countryName);
+
+                    layer.on("click", () => {
+
+                        if (!countryName) return;
+
+                        // Keep the two common names for Türkiye in sync.
+                        if (
+                            countryName === "Turkey" ||
+                            countryName === "Türkiye"
+                        ) {
+                            const currentlyVisited = isVisited(countryName);
+
+                            visitedCountries.delete("Turkey");
+                            visitedCountries.delete("Türkiye");
+
+                            if (!currentlyVisited) {
+                                visitedCountries.add(countryName);
+                            }
+
+                        } else if (visitedCountries.has(countryName)) {
+
+                            visitedCountries.delete(countryName);
+
+                        } else {
+
+                            visitedCountries.add(countryName);
+                        }
+
+                        countriesLayer.setStyle(countryStyle);
+
+                        updateVisitedCount();
+                        updateTravelDetails();
+                    });
+                }
+
+            }).addTo(map);
+
+        })
+        .catch(error => {
+            console.error("Travel map error:", error);
+
+            travelDetails.innerHTML = `
+                <strong>Travel Journal</strong>
+                <p>The map could not be loaded. Please check your internet connection.</p>
+            `;
+        });
+
+
+    // Colorado: a marker because it is a US state, not a country.
+    L.marker([39.0, -105.5])
+        .addTo(map)
+        .bindPopup("<strong>Colorado, USA</strong><br>Visited");
+
+
+    // Sicily: a marker because it is a region of Italy.
+    L.marker([37.5, 14.0])
+        .addTo(map)
+        .bindPopup("<strong>Sicily, Italy</strong><br>Visited");
+
+
+    // Animated airplane travelling between Luxembourg and Istanbul.
+    const routeStart = [49.6116, 6.1319];
+    const routeEnd = [41.0082, 28.9784];
+
+    const plane = L.marker(routeStart, {
+        interactive: false,
+        icon: L.divIcon({
+            className: "plane-marker",
+            html: "✈",
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        })
+    }).addTo(map);
+
+    let progress = 0;
+    let direction = 1;
+
+    function animatePlane() {
+
+        progress += direction * 0.0007;
+
+        if (progress >= 1) {
+            progress = 1;
+            direction = -1;
+        }
+
+        if (progress <= 0) {
+            progress = 0;
+            direction = 1;
+        }
+
+        const lat =
+            routeStart[0] +
+            (routeEnd[0] - routeStart[0]) * progress;
+
+        const lng =
+            routeStart[1] +
+            (routeEnd[1] - routeStart[1]) * progress;
+
+        plane.setLatLng([lat, lng]);
+
+        requestAnimationFrame(animatePlane);
+    }
+
+    animatePlane();
+
+    updateVisitedCount();
+    updateTravelDetails();
+
+} else if (travelMapElement) {
+
+    travelMapElement.textContent =
+        "The map library could not be loaded. Please refresh the page.";
+}
